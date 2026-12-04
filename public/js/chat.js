@@ -2,6 +2,7 @@
 
 import { autosize, dayLabel, h, icon, param, toast } from './common.js';
 import { helpSay, sendMessage } from './coach.js';
+import { PHASES, splitPhase, visibleWhileStreaming } from './conversation.js';
 import { Recorder, speechSupported } from './speech.js';
 import { getMoment, updateMoment } from './store.js';
 
@@ -25,6 +26,10 @@ const scrollDown = () => window.scrollTo({ top: document.body.scrollHeight });
 // --- The conversation -------------------------------------------------------
 
 const coachBubble = (...body) => h('div.coach', null, h('span.mark', null, icon('mark', 14, 2.8)), h('div.body', null, body));
+
+// A divider at the start of each phase, so the student always knows where they are.
+const phaseDivider = (n) =>
+  h('div.phase', { role: 'separator', 'aria-label': `Phase ${n} of ${PHASES.length}: ${PHASES[n - 1]}` }, h('span', null, `Phase ${n} of ${PHASES.length} · ${PHASES[n - 1]}`));
 
 function widget(item, isLast) {
   const w = item.widget;
@@ -50,12 +55,13 @@ function widget(item, isLast) {
 
 function render() {
   thread.replaceChildren(
-    ...items.map((item, i) => {
+    ...items.flatMap((item, i) => {
       if (item.role === 'student') {
         const spoken = item.spoken != null && h('span.eyebrow', null, `Spoken · ${clock(item.spoken)}`);
-        return h('div.student', null, spoken, h('p', null, item.text));
+        return [h('div.student', null, spoken, h('p', null, item.text))];
       }
-      return coachBubble(item.text && h('p', null, item.text), item.widget && widget(item, i === items.length - 1));
+      const bubble = coachBubble(item.text && h('p', null, item.text), item.widget && widget(item, i === items.length - 1));
+      return item.phase ? [phaseDivider(item.phase), bubble] : [bubble];
     })
   );
 }
@@ -86,10 +92,20 @@ async function send({ text = '', choice = '', spokenSeconds } = {}) {
   scrollDown();
 
   let finished = false;
+  let raw = '';
+  let divider = null;
   try {
     const saved = await sendMessage(id, { text, choice, spokenSeconds }, (piece) => {
+      raw += piece;
+      const { phase } = splitPhase(raw);
+      if (phase && !divider) {
+        divider = phaseDivider(phase);
+        bubble.before(divider);
+      }
+      const shown = visibleWhileStreaming(raw);
+      if (!shown) return;
       if (waiting.isConnected) waiting.replaceWith(reply);
-      reply.textContent += piece;
+      reply.textContent = shown;
       scrollDown();
     });
     items = saved.items;

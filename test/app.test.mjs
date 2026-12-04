@@ -63,6 +63,17 @@ test('serves the pages', async () => {
   }
 });
 
+test('phase markers are hidden while a reply streams in', async () => {
+  const { splitPhase, visibleWhileStreaming } = await import('../public/js/conversation.js');
+  assert.equal(visibleWhileStreaming('[['), '');
+  assert.equal(visibleWhileStreaming('[[phase:3'), '');
+  assert.equal(visibleWhileStreaming('[[phase:3]]\nNow let'), 'Now let');
+  assert.equal(visibleWhileStreaming('[Note]'), '[Note]');
+  assert.equal(visibleWhileStreaming('Got it.'), 'Got it.');
+  assert.deepEqual(splitPhase('[[phase:4]]\nNext.'), { phase: 4, text: 'Next.' });
+  assert.deepEqual(splitPhase('No marker here.'), { phase: null, text: 'No marker here.' });
+});
+
 test('a moment needs a title', () => {
   assert.throws(() => store.createMoment({ title: '  ' }), /Note which moment/);
 });
@@ -70,26 +81,30 @@ test('a moment needs a title', () => {
 test('a whole moment: chat, buttons, summary, playbook', async () => {
   const id = store.createMoment({ title: "Tuesday's seminar, when I didn't speak", mode: 'type' });
   assert.equal(store.getMoment(id).items.length, 1, 'starts with the scripted opening line');
+  assert.equal(store.getMoment(id).items[0].phase, 1, 'the opening line starts phase 1');
 
   // Help with the very first answer, before anything has been said.
   assert.equal((await coach.helpSay(id, '')).length, 3);
 
   // Turn 1: plain text, streamed in pieces.
   let turn = await say(id, { text: "I'd done the reading but someone else always got in first." });
-  assert.equal(turn.streamed, 'Before you walked in, what did you expect would happen?');
-  assert.equal(turn.items.at(-1).text, turn.streamed);
+  assert.match(turn.streamed, /^\[\[phase:2\]\]\n/);
+  assert.equal(turn.items.at(-1).text, "That gives me the facts. Now let's look at expectations. Before you walked in, what did you expect would happen?");
+  assert.equal(turn.items.at(-1).phase, 2, 'the phase marker becomes a divider, not text');
 
   // The request to Claude carries the coach prompt, the tools and the key.
   const sent = fake.requests.at(-1);
   assert.match(sent.headers.authorization ?? sent.headers['x-api-key'], /test-key/);
   assert.equal(sent.body.model, 'claude-opus-5-5');
   assert.match(sent.body.system[0].text, /Signpost, don't supply/);
+  assert.match(sent.body.system[0].text, /\[\[phase:2\]\]/);
   assert.match(sent.body.system[1].text, /Tuesday's seminar/);
   assert.deepEqual(sent.body.tools.map((t) => t.name), ['offer_places_to_look', 'offer_wrap_up']);
 
   // Turn 2: the coach offers places to look.
   turn = await say(id, { text: 'Prepared, but silent. I just did not speak.' });
   const widget = turn.items.at(-1).widget;
+  assert.equal(turn.items.at(-1).phase, 3);
   assert.equal(widget.tool, 'offer_places_to_look');
   assert.deepEqual(widget.options, ['Timing', 'How ready the idea felt', 'Finding the words', 'Something else']);
   assert.equal(widget.answered, false);

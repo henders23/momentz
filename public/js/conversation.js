@@ -6,9 +6,33 @@
 // `meta` holds display details the API doesn't need, keyed by message index.
 
 export const OPENING_LINE =
-  "Walk me through it, from just before the moment to just after. Don't tidy it up: the messy version has the useful bits in it.";
+  "We'll start with some fact finding. Walk me through it, from just before the moment to just after. Don't tidy it up: the messy version has the useful bits in it.";
 
 export const SOMETHING_ELSE = 'Something else';
+
+// The four phases of a conversation, as the student sees them. The app opens
+// phase 1; the coach starts each later phase by putting [[phase:N]] at the top
+// of its message. The marker stays in the stored conversation, so the coach
+// always knows where it is, and is replaced by a divider on screen.
+export const PHASES = ['Fact finding', 'Expectations', 'Finding the cause', 'Next steps'];
+
+const PHASE_MARK = /^\s*\[\[phase:([1-4])\]\]\s*/;
+
+/** Split a coach message into the phase it starts (or null) and the text to show. */
+export function splitPhase(text) {
+  const match = text.match(PHASE_MARK);
+  return match ? { phase: Number(match[1]), text: text.slice(match[0].length) } : { phase: null, text };
+}
+
+/** The part of a coach message to show while it is still streaming in. */
+export function visibleWhileStreaming(raw) {
+  const { phase, text } = splitPhase(raw);
+  if (phase) return text;
+  // Hold back the start of a marker that hasn't fully arrived yet.
+  const start = raw.trimStart();
+  if (start.length < 12 && /^\[(\[(p(h(a(s(e(:([1-4](\]\]?)?)?)?)?)?)?)?)?)?$/.test(start)) return '';
+  return raw;
+}
 
 function toolUses(message) {
   if (!message || message.role !== 'assistant' || !Array.isArray(message.content)) return [];
@@ -87,7 +111,7 @@ export function buildUserMessage(moment, { text, choice }, earlier) {
 
 /** The conversation as the chat screen shows it. */
 export function toDisplay(moment) {
-  const items = [{ role: 'coach', text: OPENING_LINE }];
+  const items = [{ role: 'coach', text: OPENING_LINE, phase: 1 }];
   const widgets = new Map();
 
   moment.messages.forEach((message, index) => {
@@ -109,12 +133,15 @@ export function toDisplay(moment) {
       return;
     }
 
-    const text = blocks
-      .filter((block) => block.type === 'text')
-      .map((block) => block.text)
-      .join('\n\n')
-      .trim();
+    const { phase, text } = splitPhase(
+      blocks
+        .filter((block) => block.type === 'text')
+        .map((block) => block.text)
+        .join('\n\n')
+        .trim()
+    );
     const item = { role: 'coach', text };
+    if (phase) item.phase = phase;
     for (const toolUse of toolUses(message)) {
       item.widget = { tool: toolUse.name, answered: false, picked: null };
       if (toolUse.name === 'offer_places_to_look') item.widget.options = [...placesFrom(toolUse), SOMETHING_ELSE];
@@ -131,7 +158,8 @@ export function toTranscript(moment) {
   return toDisplay(moment)
     .map((item) => {
       if (item.role === 'student') return `STUDENT: ${item.text}`;
-      let line = `COACH: ${item.text}`;
+      let line = item.phase ? `[Phase ${item.phase} of 4: ${PHASES[item.phase - 1]}]\n` : '';
+      line += `COACH: ${item.text}`;
       if (item.widget?.tool === 'offer_places_to_look') {
         line += `\n[The coach offered places to look: ${item.widget.options.join(', ')}.`;
         line += item.widget.picked ? ` The student picked "${item.widget.picked}".]` : ']';

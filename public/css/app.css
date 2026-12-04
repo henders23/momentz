@@ -120,6 +120,10 @@ dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4p
 .steps div { flex: 1 1 180px; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); }
 .steps b { font-size: 14px; font-weight: 600; }
 .steps span { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.steps .eyebrow { font-size: 11px; line-height: 1.4; color: var(--accent-mid); }
+.phases-intro { font-size: 15px; line-height: 1.5; color: var(--muted); }
+.phase { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-mid); }
+.phase::before, .phase::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .pair { display: flex; flex-wrap: wrap; gap: 16px; }
 .pair > :first-child { flex: 3 1 360px; }
 .pair > :last-child { flex: 2 1 260px; }

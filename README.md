@@ -45,13 +45,15 @@ The design separates **before**, **during** and **after** the conversation, so t
 | Screen | Page | What it does |
 | --- | --- | --- |
 | Home (before) | `index.html` | The student names one moment and chooses typing or speaking. |
-| Chat (during) | `chat.html` | Chat only. The coach asks what happened, what was expected, what got in the way and what to try. It can offer "places to look" and, once there are earlier moments, a comparison with them. Speech is transcribed live. "Aa" helps the student put an answer into words. |
+| Chat (during) | `chat.html` | Chat only. The coach takes the student through four named phases (Fact finding, Expectations, Finding the cause, Next steps), and a divider marks the start of each one. It can offer "places to look" and, once there are earlier moments, a comparison with them. Speech is transcribed live. "Aa" helps the student put an answer into words. |
 | Your moment (after) | `summary.html` | The "When… I'll…" action to edit, when to try it, a check-in toggle, an optional one-line summary, and an export of the notes. |
 | Playbook (after) | `playbook.html` | Everything the student has decided to try, marked new, trying or working, with a log of how each attempt went. |
 
 ## How the coach works
 
 The conversation follows the After Action Review: what you expected, what happened, why there was a difference, what you'll do next. It ends with an implementation intention ("When… I'll…").
+
+The student sees this as four phases: **Fact finding**, **Expectations**, **Finding the cause** and **Next steps**. Home explains them before the chat starts. The app opens phase 1. The coach starts each later phase by putting a marker such as `[[phase:2]]` at the top of its message, followed by one short line naming the phase. The chat page replaces the marker with a divider (`public/js/conversation.js`, `public/js/chat.js`), and because the marker stays in the stored conversation, the coach always knows which phase it's in.
 
 The central rule is **signpost, don't supply**. The coach can point the student towards places worth looking (timing, how ready an idea felt, finding the words, what others were doing), but it never states the insight, the cause or the action for them. Everything the student keeps is written in their own words.
 

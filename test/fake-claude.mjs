@@ -27,8 +27,8 @@ function script(body) {
   const last = body.messages.at(-1);
   const result = Array.isArray(last.content) && last.content.find((b) => b.type === 'tool_result');
   if (result) return { text: `Tool said: ${result.content}` };
-  if (turn === 1) return { text: 'Before you walked in, what did you expect would happen?' };
-  if (turn === 2) return { text: 'People often start looking in one of these places.', tool: { name: 'offer_places_to_look', input: { places: PLACES } } };
+  if (turn === 1) return { text: "[[phase:2]]\nThat gives me the facts. Now let's look at expectations. Before you walked in, what did you expect would happen?" };
+  if (turn === 2) return { text: "[[phase:3]]\nNow let's find the cause. People often start looking in one of these places.", tool: { name: 'offer_places_to_look', input: { places: PLACES } } };
   if (tools.includes('offer_earlier_moments') && !JSON.stringify(body.messages).includes('"offer_earlier_moments"')) {
     return { text: 'Want to see if this has come up before?', tool: { name: 'offer_earlier_moments', input: {} } };
   }

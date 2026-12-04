@@ -2,6 +2,14 @@
 
 import { autosize, h, icon, sidebar, toast } from './common.js';
 import { createMoment, getState } from './store.js';
+import { PHASES } from './conversation.js';
+
+const PHASE_HINTS = [
+  'What happened, step by step. Messy is fine.',
+  'What you thought would happen. The difference is the useful bit.',
+  'What got in the way, in that exact moment.',
+  'One small thing to try, and when.'
+];
 
 const state = getState();
 let mode = localStorage.getItem('momentz-mode') === 'speak' ? 'speak' : 'type';
@@ -141,16 +149,20 @@ document.body.append(
         h(
           'div.stack',
           null,
-          h('span.eyebrow', null, 'What the chat will ask'),
+          h('span.eyebrow', null, 'How the chat works'),
+          h('p.phases-intro', null, 'The coach takes you through four phases, and tells you when each one starts.'),
           h(
             'div.steps',
             null,
-            [
-              ['What happened', 'Messy is fine.'],
-              ['What you expected', 'The difference is the useful bit.'],
-              ['What got in the way', 'In that exact moment.'],
-              ["What you'll try", 'One small thing, and when.']
-            ].map(([title, text]) => h('div', null, h('b', null, title), h('span', null, text)))
+            PHASES.map((title, i) =>
+              h(
+                'div',
+                null,
+                h('span.eyebrow', null, `Phase ${i + 1}`),
+                h('b', null, title),
+                h('span', null, PHASE_HINTS[i])
+              )
+            )
           )
         ),
         h('div.pair', null, tryingCard, playbookCard)
