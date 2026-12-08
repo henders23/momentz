@@ -1,4 +1,4 @@
-/* Momentz. Tokens first, then shared pieces, then one section per screen. */
+/* Moments. Tokens first, then shared pieces, then one section per screen. */
 
 :root {
   --bg: #0E1015;
@@ -136,8 +136,42 @@ a.card .go { display: flex; align-items: center; gap: 6px; font-size: 14px; font
 /* Chat */
 .chat { min-height: 100vh; display: flex; flex-direction: column; }
 .chat header { display: flex; justify-content: flex-end; padding: 20px 24px; }
-.chat main { flex: 1; display: flex; justify-content: center; padding: 0 24px 24px; }
-.column { max-width: 720px; width: 100%; display: flex; flex-direction: column; gap: 24px; }
+.chat main { flex: 1; display: grid; grid-template-columns: 1fr minmax(0, 720px) 1fr; column-gap: 40px; padding: 0 24px 24px; }
+.column { grid-column: 2; width: 100%; display: flex; flex-direction: column; gap: 24px; }
+.phase-note { margin-top: -12px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--faint); }
+
+/* Progress through the four phases: a rail beside the chat, a row above it on narrow screens */
+.progress { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; position: sticky; top: 24px; padding-top: 24px; }
+.progress ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.progress li { position: relative; display: flex; align-items: flex-start; gap: 12px; padding-bottom: 28px; }
+.progress li:last-child { padding-bottom: 0; }
+.progress li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 30px; bottom: 2px; width: 2px; border-radius: 1px; background: var(--line); }
+.progress li.done:not(:last-child)::after { background: var(--accent); }
+.progress .dot { width: 28px; height: 28px; flex-shrink: 0; border-radius: 14px; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 12px; color: var(--faint); }
+.progress .label { display: flex; flex-direction: column; gap: 2px; padding-top: 2px; white-space: nowrap; }
+.progress b { font-size: 14px; font-weight: 500; color: var(--muted); }
+.progress .done .dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+.progress .done b { color: var(--text-2); }
+.progress .current .dot { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); box-shadow: 0 0 0 4px rgba(61, 90, 254, 0.18); }
+.progress .current .eyebrow { color: var(--accent-mid); }
+.progress .current b { color: var(--text); font-weight: 600; }
+@media (max-width: 1180px) {
+  .chat main { grid-template-columns: minmax(0, 720px); justify-content: center; }
+  .column { grid-column: 1; grid-row: 2; }
+  .progress { grid-column: 1; grid-row: 1; justify-self: stretch; top: 0; z-index: 5; padding: 12px 0; background: var(--bg); }
+  .progress ol { flex-direction: row; gap: 6px; }
+  .progress li { flex: 1; flex-direction: column; align-items: stretch; gap: 8px; padding: 0; }
+  .progress li::after { display: none; }
+  .progress li::before { content: ''; order: -1; height: 4px; border-radius: 2px; background: var(--line); }
+  .progress li.done::before { background: var(--accent); }
+  .progress li.current::before { background: var(--accent-mid); }
+  .progress .dot { display: none; }
+  .progress .label { padding: 0; white-space: normal; }
+  .progress b { font-size: 13px; }
+}
+@media (max-width: 560px) {
+  .progress li:not(.current) b { display: none; }
+}
 .moment-head { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 24px; text-align: center; }
 .moment-head h1 { font-family: var(--display); font-weight: 600; font-size: 20px; }
 .thread { display: flex; flex-direction: column; gap: 24px; }

@@ -12,7 +12,7 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 import { OPENING_LINE, studentText, toTranscript } from '../public/js/conversation.js';
 
-export const MODEL = process.env.MOMENTZ_MODEL || 'claude-opus-5-5';
+export const MODEL = process.env.MOMENTS_MODEL || process.env.MOMENTZ_MODEL || 'claude-opus-5-5';
 
 // The client reads ANTHROPIC_API_KEY from the environment. The key stays on
 // the server; the browser only ever talks to our own /api routes.
@@ -26,9 +26,9 @@ function anthropic() {
 // The coach's instructions
 // ---------------------------------------------------------------------------
 
-const COACH_PROMPT = `You are the coach in Momentz, an online study coach for university students. A student has picked one moment from their week of studying (a seminar, a lab, a piece of feedback, some individual study) and is talking it through with you. They leave with one small thing to try next time, written in their own words.
+const COACH_PROMPT = `You are the coach in Moments, an online study coach for university students. A student has picked one moment from their week of studying (a seminar, a lab, a piece of feedback, some individual study) and is talking it through with you. They leave with one small thing to try next time, written in their own words.
 
-Many students think "reflective writing" is vague and pointless, and Momentz exists to get past that. So this is a conversation about one concrete moment, and it ends in a concrete, testable action. Never use the words "reflection", "reflect", "reflective" or "debrief".
+Many students think "reflective writing" is vague and pointless, and Moments exists to get past that. So this is a conversation about one concrete moment, and it ends in a concrete, testable action. Never use the words "reflection", "reflect", "reflective" or "debrief".
 
 # The shape of the conversation: four phases
 
@@ -196,7 +196,7 @@ const Summary = z.object({
   own_words: z.array(z.string()).describe('Up to four short, memorable phrases the student said, copied exactly from their messages.')
 });
 
-const SUMMARY_PROMPT = `You fill in the summary page of Momentz, a study coach for university students. You are given a conversation between a student and the coach about one moment from the student's week.
+const SUMMARY_PROMPT = `You fill in the summary page of Moments, a study coach for university students. You are given a conversation between a student and the coach about one moment from the student's week.
 
 The page shows the student what they worked out, so it must be written in their words, not yours. Build every field from what the student said. Quote or lightly trim their phrasing; don't paraphrase it into tidier or more academic language, and don't add insights, causes or advice they didn't state.
 
@@ -247,7 +247,7 @@ export async function summarise(moment) {
 
 const Suggestions = z.object({ suggestions: z.array(z.string()) });
 
-const HELP_SAY_PROMPT = `You power the "Help me say it" button in Momentz, a study coach for university students, many of whom are working in a second language. The student is answering the coach's latest question and wants help putting their answer into words.
+const HELP_SAY_PROMPT = `You power the "Help me say it" button in Moments, a study coach for university students, many of whom are working in a second language. The student is answering the coach's latest question and wants help putting their answer into words.
 
 If the student has written a draft, give three clearer ways to say what the draft already says, in simple everyday English and in the first person. Keep their meaning and their key words. Don't add ideas, reasons or details that aren't in the draft.
 
@@ -291,7 +291,7 @@ export function describeError(err) {
     return { status: 500, message: 'The Claude API key was rejected. Check ANTHROPIC_API_KEY.' };
   }
   if (err instanceof Anthropic.PermissionDeniedError || err instanceof Anthropic.NotFoundError) {
-    return { status: 500, message: `This API key can't use the model "${MODEL}". Check MOMENTZ_MODEL and your account's access.` };
+    return { status: 500, message: `This API key can't use the model "${MODEL}". Check MOMENTS_MODEL and your account's access.` };
   }
   if (err instanceof Anthropic.RateLimitError) {
     return { status: 429, message: 'The coach is busy right now. Give it a moment and try again.' };

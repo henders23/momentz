@@ -53,7 +53,7 @@ export class Recorder {
     recognition.onerror = (event) => {
       if (event.error === 'no-speech' || event.error === 'aborted') return;
       const blocked = event.error === 'not-allowed' || event.error === 'service-not-allowed';
-      this.fail(blocked ? 'Momentz needs permission to use your microphone. Allow it in your browser, or type instead.' : "Speech recognition stopped working. You can carry on by typing.");
+      this.fail(blocked ? 'Moments needs permission to use your microphone. Allow it in your browser, or type instead.' : "Speech recognition stopped working. You can carry on by typing.");
     };
 
     // The browser ends a session after a pause; keep going until "Done".

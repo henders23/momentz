@@ -1,4 +1,4 @@
-// The Momentz web server: serves the pages in public/ and the three /api
+// The Moments web server: serves the pages in public/ and the three /api
 // routes that ask Claude for something (see coach.js).
 //
 // It keeps nothing. Moments and the playbook live in the student's browser
@@ -20,7 +20,7 @@ app.use(express.static(path.join(root, 'public'), { extensions: ['html'] }));
 // --- What the browser sends -------------------------------------------------
 
 // The messages go to the Claude API as they are, so only let through the
-// shapes a Momentz conversation is made of.
+// shapes a Moments conversation is made of.
 const Block = z.looseObject({ type: z.enum(['text', 'thinking', 'redacted_thinking', 'tool_use', 'tool_result']) });
 const Message = z.object({
   role: z.enum(['user', 'assistant']),
@@ -115,7 +115,7 @@ if (!process.env.VERCEL) {
   // No sign-in, so by default only this computer can reach the app.
   const host = process.env.HOST || '127.0.0.1';
   app.listen(port, host, () => {
-    console.log(`Momentz is running at http://${host === '0.0.0.0' ? 'localhost' : host}:${port} (model: ${MODEL})`);
+    console.log(`Moments is running at http://${host === '0.0.0.0' ? 'localhost' : host}:${port} (model: ${MODEL})`);
     if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
       console.log('No ANTHROPIC_API_KEY set: the pages will load, but the coach cannot reply. See README.md.');
     }

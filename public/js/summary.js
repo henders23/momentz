@@ -123,7 +123,7 @@ function toPlaybook() {
 // The notes are put together here and handed over as a file: nothing is uploaded.
 function download() {
   const url = URL.createObjectURL(new Blob([exportNotes(id)], { type: 'text/markdown' }));
-  h('a', { href: url, download: 'momentz-notes.md' }).click();
+  h('a', { href: url, download: 'moments-notes.md' }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 

@@ -18,7 +18,7 @@ export async function api(path, { method = 'GET', body } = {}) {
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    // An error without a message of ours didn't come from the Momentz server.
+    // An error without a message of ours didn't come from the Moments server.
     throw new Error(data.error || (res.status === 404 ? "The coach isn't set up at this address: only the pages are being served." : 'Something went wrong. Please try again.'));
   }
   return data;
@@ -56,6 +56,7 @@ const ICONS = {
   arrow: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
   up: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
   close: '<path d="M18 6L6 18"/><path d="M6 6l12 12"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
   chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
   download: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
@@ -150,7 +151,7 @@ export function sidebar(state, { page = null, currentId = null } = {}) {
   const draw = () => {
     const { profile } = state;
     aside.replaceChildren(
-      h('a.logo', { href: 'index.html' }, h('span.mark', null, icon('mark', 16, 2.6)), 'Momentz'),
+      h('a.logo', { href: 'index.html' }, h('span.mark', null, icon('mark', 16, 2.6)), 'Moments'),
       h(
         'nav.nav',
         null,

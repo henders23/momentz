@@ -1,6 +1,6 @@
 // The chat: nothing on screen but the conversation.
 
-import { autosize, dayLabel, h, icon, param, toast } from './common.js';
+import { autosize, h, icon, param, toast } from './common.js';
 import { helpSay, sendMessage } from './coach.js';
 import { PHASES, splitPhase, visibleWhileStreaming } from './conversation.js';
 import { Recorder, speechSupported } from './speech.js';
@@ -31,6 +31,40 @@ const coachBubble = (...body) => h('div.coach', null, h('span.mark', null, icon(
 const phaseDivider = (n) =>
   h('div.phase', { role: 'separator', 'aria-label': `Phase ${n} of ${PHASES.length}: ${PHASES[n - 1]}` }, h('span', null, `Phase ${n} of ${PHASES.length} · ${PHASES[n - 1]}`));
 
+// Under the first divider: the coach digging for detail is expected, not a sign the answer was wrong.
+const phaseOneNote = () =>
+  h('p.phase-note', null, "The coach may ask follow-up questions to get more specific details. That's normal: the specifics are what make the next step useful.");
+
+// --- Progress through the four phases ----------------------------------------
+
+const progress = h('nav.progress', { 'aria-label': 'Progress through the chat' });
+
+/** The phase the chat is in: the latest one started. 5 once the coach offers to wrap up, so all four show as done. */
+function currentPhase(list, streaming = null) {
+  if (list.some((item) => item.widget?.tool === 'offer_wrap_up')) return PHASES.length + 1;
+  return Math.max(1, streaming ?? 0, ...list.map((item) => item.phase ?? 0));
+}
+
+function drawProgress(current) {
+  progress.replaceChildren(
+    h(
+      'ol',
+      null,
+      PHASES.map((title, i) => {
+        const n = i + 1;
+        const state = n < current ? 'done' : n === current ? 'current' : 'next';
+        return h(
+          `li.${state}`,
+          { 'aria-current': state === 'current' ? 'step' : null },
+          h('span.dot', { 'aria-hidden': 'true' }, state === 'done' ? icon('check', 12, 3) : String(n)),
+          h('span.label', null, h('span.eyebrow', null, `Phase ${n}`), h('b', null, title)),
+          h('span.sr-only', null, state === 'done' ? '(done)' : state === 'current' ? '(now)' : '')
+        );
+      })
+    )
+  );
+}
+
 function widget(item, isLast) {
   const w = item.widget;
   const open = isLast && !w.answered && !busy;
@@ -54,6 +88,7 @@ function widget(item, isLast) {
 }
 
 function render() {
+  drawProgress(currentPhase(items));
   thread.replaceChildren(
     ...items.flatMap((item, i) => {
       if (item.role === 'student') {
@@ -61,7 +96,8 @@ function render() {
         return [h('div.student', null, spoken, h('p', null, item.text))];
       }
       const bubble = coachBubble(item.text && h('p', null, item.text), item.widget && widget(item, i === items.length - 1));
-      return item.phase ? [phaseDivider(item.phase), bubble] : [bubble];
+      if (!item.phase) return [bubble];
+      return item.phase === 1 ? [phaseDivider(1), phaseOneNote(), bubble] : [phaseDivider(item.phase), bubble];
     })
   );
 }
@@ -101,6 +137,7 @@ async function send({ text = '', choice = '', spokenSeconds } = {}) {
       if (phase && !divider) {
         divider = phaseDivider(phase);
         bubble.before(divider);
+        drawProgress(currentPhase(items, phase));
       }
       const shown = visibleWhileStreaming(raw);
       if (!shown) return;
@@ -295,10 +332,11 @@ document.body.append(
     h(
       'main',
       null,
+      progress,
       h(
         'div.column',
         null,
-        h('div.moment-head', null, h('span.eyebrow', null, `Your moment · ${dayLabel(moment.createdAt)}`), h('h1', null, moment.title)),
+        h('div.moment-head', null, h('span.eyebrow', null, 'Your moment'), h('h1', null, moment.title)),
         thread,
         h('div.spacer'),
         dock

@@ -1,6 +1,6 @@
-# Momentz
+# Moments
 
-Momentz is an online AI study coach for university students. A student picks one moment from their week (a seminar, a lab, some individual study), talks it through with a coach by typing or speaking, and leaves with one small thing to try next time.
+Moments is an online AI study coach for university students. A student picks one moment from their week (a seminar, a lab, some individual study), talks it through with a coach by typing or speaking, and leaves with one small thing to try next time.
 
 It is built to get past the reputation of "reflective writing" as vague or pointless. The words *reflection* and *debrief* don't appear in the interface. Every conversation ends with a concrete, testable action rather than an essay.
 
@@ -90,7 +90,7 @@ Things worth knowing if you change it:
 - **Nothing is kept on the server.** The browser holds each conversation and sends the whole of it with every request, since the API keeps no memory either. Claude's replies are stored exactly as returned and sent back unchanged.
 - **Buttons are tools.** "Places to look", "Yes, show me / Not now" and "See what you worked out" are three tools Claude can call. A tool call ends the coach's message; the button the student presses is sent back as the tool's result, and the coach carries on from there.
 - **"In your words" is checked.** Quotes Claude lifts for the summary page are kept only if they really appear in what the student wrote.
-- **The model** is `claude-opus-5-5`. Set `MOMENTZ_MODEL` in `.env` to use another, for example `claude-haiku-5-5` for lower cost.
+- **The model** is `claude-opus-5-5`. Set `MOMENTS_MODEL` in `.env` to use another, for example `claude-haiku-5-5` for lower cost.
 - **Errors** such as a wrong key, a rate limit or no connection are turned into a plain message in the chat, and the unsent message is put back in the box.
 
 ## Privacy and limits

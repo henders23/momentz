@@ -3,7 +3,7 @@
 //
 // The student's data lives in the browser, so the test loads the same modules
 // the pages use (public/js/store.js and coach.js) and gives them a stand-in
-// for the browser's storage. They talk to a real Momentz server.
+// for the browser's storage. They talk to a real Moments server.
 
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -162,7 +162,7 @@ test('a whole moment: chat, buttons, summary, playbook', async () => {
   assert.match(notes, /Say it unfinished\./);
 
   // Everything is in the browser's storage, and shows up on the home page.
-  const kept = JSON.parse(saved.get('momentz'));
+  const kept = JSON.parse(saved.get('moments'));
   assert.equal(kept.moments[0].id, id);
   assert.equal(kept.playbook[0].log.length, 2);
   assert.deepEqual(store.getState().moments[0], { id, title: 'Week 6 seminar', createdAt: kept.moments[0].createdAt, started: true, hasAction: true });
@@ -180,7 +180,7 @@ test('a later moment can be compared with earlier ones', async () => {
   assert.equal(store.getMoment(id).comparedWith, 1);
 });
 
-test('the server only passes on Momentz conversations', async () => {
+test('the server only passes on Moments conversations', async () => {
   const moment = { title: 'x', createdAt: new Date().toISOString(), messages: [{ role: 'user', content: 'hello' }] };
   const requestsBefore = fake.requests.length;
   for (const bad of [

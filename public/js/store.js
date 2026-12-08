@@ -5,13 +5,15 @@
 
 import { toDisplay } from './conversation.js';
 
-const KEY = 'momentz';
+const KEY = 'moments';
+// The app used to be called Momentz and saved under that name: carry it over once.
+const OLD_KEY = 'momentz';
 const EMPTY = { profile: { name: '', course: '' }, moments: [], playbook: [] };
 
 function read() {
   let saved = null;
   try {
-    saved = JSON.parse(localStorage.getItem(KEY));
+    saved = JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY));
   } catch {
     // Storage is switched off, or holds something unreadable: start empty.
   }

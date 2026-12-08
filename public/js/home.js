@@ -12,7 +12,7 @@ const PHASE_HINTS = [
 ];
 
 const state = getState();
-let mode = localStorage.getItem('momentz-mode') === 'speak' ? 'speak' : 'type';
+let mode = (localStorage.getItem('moments-mode') ?? localStorage.getItem('momentz-mode')) === 'speak' ? 'speak' : 'type';
 
 const moment = h('textarea.field', {
   id: 'moment',
@@ -30,7 +30,7 @@ const modeButton = (value, label, iconName) =>
       'aria-pressed': String(mode === value),
       onclick: (event) => {
         mode = value;
-        localStorage.setItem('momentz-mode', mode);
+        localStorage.setItem('moments-mode', mode);
         for (const b of event.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === event.currentTarget));
       }
     },
@@ -121,7 +121,7 @@ document.body.append(
         h(
           'div.stack',
           null,
-          h('h1', null, state.profile.name ? `Let's go through a moment from this week's studying, ${state.profile.name}` : "Let's go through a moment from this week's studying"),
+          h('h1', null, state.profile.name ? `Let's learn from moments, ${state.profile.name}` : "Let's learn from moments"),
           h('span.note', null, icon('lock', 14), "Your moments are saved in this browser, on this device. Only the chat goes to Claude, to get the coach's replies.")
         ),
         h(
