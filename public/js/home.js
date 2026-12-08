@@ -5,7 +5,7 @@ import { createMoment, getState } from './store.js';
 import { PHASES } from './conversation.js';
 
 const PHASE_HINTS = [
-  'What happened, step by step. Messy is fine.',
+  'What happened, and how it felt. Messy is fine.',
   'What you thought would happen. The difference is the useful bit.',
   'What got in the way, in that exact moment.',
   'One small thing to try, and when.'

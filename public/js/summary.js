@@ -2,7 +2,7 @@
 
 import { autosize, h, icon, param, sidebar, toast } from './common.js';
 import { withSummary } from './coach.js';
-import { addToPlaybook, exportNotes, getState, updateMoment } from './store.js';
+import { addToPlaybook, exportGibbs, exportNotes, getState, updateMoment } from './store.js';
 
 const id = param('id');
 const main = h('main.main', null, h('div.loading', null, h('span.dots', null, h('i'), h('i'), h('i')), h('p', null, 'Pulling together what you said…')));
@@ -103,7 +103,7 @@ const sumToggle = h(
       if (!sumBody.hidden) takeaway.focus();
     }
   },
-  h('span', null, h('b', null, 'Want to sum it up in a line?'), h('small', null, "Optional. Handy if you're writing a reflective assignment later.")),
+  h('span', null, h('b', null, 'Want to sum it up in a line?'), h('small', null, "Optional. Handy if you're writing a reflective assignment later: it becomes the Conclusion in the Gibbs export.")),
   icon('chevron', 18)
 );
 
@@ -121,9 +121,9 @@ function toPlaybook() {
 }
 
 // The notes are put together here and handed over as a file: nothing is uploaded.
-function download() {
-  const url = URL.createObjectURL(new Blob([exportNotes(id)], { type: 'text/markdown' }));
-  h('a', { href: url, download: 'moments-notes.md' }).click();
+function download(text, filename) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
+  h('a', { href: url, download: filename }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
@@ -185,7 +185,13 @@ main.replaceChildren(
           'div.actions',
           null,
           h('button.btn.primary', { onclick: toPlaybook }, icon('plus', 18, 2.2), moment.playbookId ? 'Update my playbook' : 'Add to my playbook'),
-          h('button.btn', { onclick: download }, icon('download'), 'Export my notes')
+          h('button.btn', { onclick: () => download(exportNotes(id), 'moments-notes.md') }, icon('download'), 'Export my notes'),
+          h(
+            'button.btn',
+            { title: "Your notes laid out under the six stages of Gibbs' reflective cycle, for a reflective assignment", onclick: () => download(exportGibbs(id), 'moments-gibbs.md') },
+            icon('download'),
+            "Gibbs' cycle"
+          )
         )
       ),
       h(
@@ -193,6 +199,7 @@ main.replaceChildren(
         null,
         h('span.eyebrow', null, 'How you got there'),
         how('What happened', s.what_happened, { action: h('a.btn.small.quiet', { href: `chat.html?id=${id}` }, 'Add more later?') }),
+        how('How you felt', s.feelings),
         how('Expected vs. what happened', s.expected_vs_happened, { name: true }),
         how('What got in the way', s.what_got_in_the_way && `“${s.what_got_in_the_way}”`, {
           extra:

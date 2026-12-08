@@ -10,6 +10,8 @@ export const SUMMARY = {
   short_title: 'Week 6 seminar',
   category: 'Seminars',
   what_happened: "Prepared on remittances; others kept getting in first, and it felt too late.",
+  feelings: 'nervous, like it was too late to join in',
+  expected: 'I would make my point about remittances',
   expected_vs_happened: 'Prepared, but silent',
   what_got_in_the_way: 'a proper argument with evidence, or it is not worth saying',
   when: 'someone says something I agree with',

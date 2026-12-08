@@ -210,6 +210,7 @@ export function exportNotes(id) {
     if (moment.takeaway) lines.push('## The main thing for me', '', moment.takeaway, '');
     lines.push('## How I got there', '');
     if (s.what_happened) lines.push(`**What happened:** ${s.what_happened}`, '');
+    if (s.feelings) lines.push(`**How I felt:** ${s.feelings}`, '');
     if (s.expected_vs_happened) lines.push(`**Expected vs. what happened:** ${s.expected_vs_happened}`, '');
     if (s.what_got_in_the_way) lines.push(`**What got in the way:** ${s.what_got_in_the_way}`, '');
   }
@@ -219,6 +220,38 @@ export function exportNotes(id) {
     if (item.widget?.picked && item.widget.options) lines.push(`*(I picked: ${item.widget.picked})*`, '');
   }
   return lines.join('\n');
+}
+
+/**
+ * The same notes laid out under the six stages of Gibbs' reflective cycle, for
+ * students writing a reflective assignment. Only what the student said goes
+ * in; a stage they didn't reach is marked as a gap for them to fill.
+ */
+export function exportGibbs(id) {
+  const moment = findMoment(read(), id);
+  const s = moment.summary || {};
+  const gap = "_You didn't get to this in the chat. Add it in your own words._";
+  const stage = (n, name, ...body) => {
+    const text = body.filter(Boolean);
+    return [`## ${n}. ${name}`, '', ...(text.length ? text : [gap]), ''];
+  };
+  const evaluation = [s.expected && `What I expected: ${s.expected}`, s.expected_vs_happened && `How it went instead: ${s.expected_vs_happened}`].filter(Boolean).join('\n\n');
+  const plan = s.when || s.will ? `When ${s.when || '…'}, I'll ${s.will || '…'}.` : '';
+  const tryAt = [s.try_at, moment.tryDate].filter(Boolean).join(', ');
+  return [
+    `# ${s.short_title || moment.title}: Gibbs' reflective cycle`,
+    '',
+    `${moment.createdAt.slice(0, 10)} · ${moment.title}`,
+    '',
+    "_An outline from your chat in Moments, in your own words, under the six stages of Gibbs' reflective cycle (Gibbs, 1988). Use it as a starting point and write each part up properly yourself._",
+    '',
+    ...stage(1, 'Description: what happened?', s.what_happened),
+    ...stage(2, 'Feelings: what were you thinking and feeling?', s.feelings),
+    ...stage(3, 'Evaluation: what was good and bad about it?', evaluation),
+    ...stage(4, 'Analysis: what sense can you make of it?', s.what_got_in_the_way),
+    ...stage(5, 'Conclusion: what else could you have done?', moment.takeaway),
+    ...stage(6, 'Action plan: what will you do next time?', plan, tryAt && `I'll try it at: ${tryAt}`)
+  ].join('\n');
 }
 
 // --- Playbook ---------------------------------------------------------------

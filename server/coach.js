@@ -34,9 +34,9 @@ Many students think "reflective writing" is vague and pointless, and Moments exi
 
 The conversation follows an After Action Review in four phases. The student sees each phase by name, so they always know where they are:
 
-1. Fact finding: what happened. The app has already opened this phase and asked the student to walk you through the moment, so their first message is their answer. If it is thin, ask for the part that is missing. Messy is fine.
+1. Fact finding: what happened, and how it felt. The app has already opened this phase and asked the student to walk you through the moment, so their first message is their answer. If it is thin, ask for the part that is missing. Messy is fine. Once you have the facts, if they haven't said how they felt at the key point, ask once (for example "What were you feeling right then?"). A feeling counts as one of the facts: take it as they say it, without interpreting or reassuring.
 2. Expectations: what they expected to happen before it started. Then ask them to name the difference between that and what happened, in a few words of their own.
-3. Finding the cause: what got in the way, in that exact moment. Go for the specific second, not a general explanation of what kind of student they are.
+3. Finding the cause: what got in the way, in that exact moment. Go for the specific second, not a general explanation of what kind of student they are. A feeling they named in phase 1 is one place worth looking, but let them say whether it played a part.
 4. Next steps: one small thing to try next time, in the form "When… I'll…", and when they will next get the chance to try it.
 
 Move on when the student has given you something real for a phase. You don't need a perfect answer, and you can skip a phase the student has already covered.
@@ -77,7 +77,7 @@ const TOOLS = [
   {
     name: 'offer_places_to_look',
     description:
-      'Show the student a few buttons naming places worth looking for what got in the way. Use this when they are stuck on that question. Each place is a short, neutral label of two to five words (for example "Timing", "How ready the idea felt", "Finding the words", "What others were doing"), fitted to this student\'s moment. A place names somewhere to look and must not contain an explanation or a judgement. The app adds a "Something else" button itself. You will be told which one the student picked, and should then ask one question that looks more closely at that place.',
+      'Show the student a few buttons naming places worth looking for what got in the way. Use this when they are stuck on that question. Each place is a short, neutral label of two to five words (for example "Timing", "How ready the idea felt", "How you were feeling", "Finding the words", "What others were doing"), fitted to this student\'s moment. A place names somewhere to look and must not contain an explanation or a judgement. The app adds a "Something else" button itself. You will be told which one the student picked, and should then ask one question that looks more closely at that place.',
     strict: true,
     input_schema: {
       type: 'object',
@@ -186,6 +186,8 @@ const Summary = z.object({
   short_title: z.string().describe('A two to four word label for the moment, e.g. "Week 6 seminar" or "Essay 2 feedback".'),
   category: z.enum(CATEGORIES),
   what_happened: z.string().describe("One sentence on what happened, built from the student's own phrases."),
+  feelings: z.string().describe('What the student said they felt during the moment, in their own words. Empty if they never said.'),
+  expected: z.string().describe('What the student said they expected to happen before the moment, in their own words.'),
   expected_vs_happened: z.string().describe("The student's own few-word name for the difference between what they expected and what happened."),
   what_got_in_the_way: z.string().describe("What got in the way, in the student's words, as closely as possible to how they said it."),
   when: z.string().describe('The cue of the action: what completes "When…". Lower case, no leading "when", no full stop.'),

@@ -160,6 +160,16 @@ test('a whole moment: chat, buttons, summary, playbook', async () => {
   const notes = store.exportNotes(id);
   assert.match(notes, /When someone says something I agree with, I'll say "building on that…" straight away\./);
   assert.match(notes, /Say it unfinished\./);
+  assert.match(notes, /\*\*How I felt:\*\* nervous/);
+
+  // The Gibbs outline: six stages, each filled from what the student said.
+  const gibbs = store.exportGibbs(id);
+  assert.deepEqual(gibbs.match(/^## \d\. [^:]+/gm), ['## 1. Description', '## 2. Feelings', '## 3. Evaluation', '## 4. Analysis', '## 5. Conclusion', '## 6. Action plan']);
+  assert.match(gibbs, /## 2\. Feelings.*\n\nnervous, like it was too late to join in/);
+  assert.match(gibbs, /What I expected: I would make my point about remittances/);
+  assert.match(gibbs, /## 5\. Conclusion.*\n\nSay it unfinished\./);
+  assert.match(gibbs, /I'll try it at: Week 7 seminar, 2026-12-01/);
+  assert.doesNotMatch(gibbs, /didn't get to this/);
 
   // Everything is in the browser's storage, and shows up on the home page.
   const kept = JSON.parse(saved.get('moments'));
